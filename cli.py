@@ -62,5 +62,14 @@ def run():
 @cli.command(name="ip", help="查询本机公网IP及归属地信息")
 def ip_cmd():
     run()
+@cli.command()
+@click.option('--ts', type=int, help='需要转换的时间戳 (秒)')
+def time_conv(ts):
+    """时间戳转换工具"""
+    if ts:
+        dt = datetime.fromtimestamp(ts)
+        click.echo(f"转换结果:{dt.strftime('%Y-%m-%d %H:%M:%S')}")
+    else:
+        click.echo(f"当前时间戳: {int(time.time())}")    
 if __name__ == '__main__':
     cli()
