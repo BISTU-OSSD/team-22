@@ -31,6 +31,36 @@ def pass_gen(length):
     password = ''.join(random.choice(chars) for _ in range(length))
     
     click.echo(f"生成的随机密码 ({length} 位): {password}")
+def run():
+    """公网IP查询主逻辑，调用无追踪开源免费API获取IP和归属地"""
+    try:
+        # 1. 获取当前公网IP（无埋点开源API，DigitalOcean维护）
+        public_ip = urlopen("https://api.ipify.org", timeout=5).read().decode("utf-8").strip()
+        # 2. 获取IP地理位置信息（无追踪免费教育向API）
+        res = urlopen(f"https://ipapi.co/{public_ip}/json/", timeout=8).read().decode("utf-8")
+        geo = json.loads(res)
 
+        # 3. 格式化友好终端输出
+        print("🌐 公网IP查询结果")
+        print(f" IP地址:    {public_ip}")
+        print(f" 国家:      {geo.get('country_name', '未知')}")
+        print(f" 城市:      {geo.get('city', '未知')}")
+        print(f" 时区:      {geo.get('timezone', '未知')}")
+        print(f" 运营商:    {geo.get('org', '未知')}")
+
+    except (URLError, HTTPError):
+        print("❌ 网络请求失败，请检查网络连接", file=sys.stderr)
+        sys.exit(1)
+    except json.JSONDecodeError:
+        print("❌ API返回数据异常", file=sys.stderr)
+        sys.exit(1)
+    except Exception as e:
+        print(f"❌ 错误: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+@cli.command(name="ip", help="查询本机公网IP及归属地信息")
+def ip_cmd():
+    run()
 if __name__ == '__main__':
     cli()
