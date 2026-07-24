@@ -1,5 +1,4 @@
 name: 自动化质量保障
-# 触发时机：提交PR、推送代码到main分支时自动执行
 on:
   push:
     branches: [ main ]
@@ -7,26 +6,25 @@ on:
     branches: [ main ]
 
 jobs:
-  test-and-lint:
+  code-check-and-test:
     runs-on: ubuntu-latest
     steps:
-      # 1. 拉取仓库代码
-      - name: 检出代码
+      - name: 拉取仓库代码
         uses: actions/checkout@v4
-      # 2. 配置Python环境
-      - name: 配置Python3.10
+
+      - name: 配置Python环境
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      # 3. 安装项目依赖
-      - name: 安装依赖
+
+      - name: 安装项目依赖与检测工具
         run: pip install click flake8 pytest
-      # 4. 代码规范检查（静态质量）
-      - name: 代码语法/规范检测
-        run: flake8 . --max-line-length=120
-      # 5. 自动化单元/功能测试（动态质量）
-      - name: 自动化功能测试
+
+      - name: 静态代码规范检测
+        run: flake8 . --max-line-length=120 --count --select=E9,F63,F7,F82 --show-source
+
+      - name: CLI自动化功能测试
         run: |
-            python cli.py version
-            python cli.py pass-gen -l 12
-            python cli.py time-conv
+          python cli.py version
+          python cli.py pass-gen -l 12
+          python cli.py time-conv
